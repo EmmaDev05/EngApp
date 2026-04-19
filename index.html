@@ -1,0 +1,3038 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English School</title>
+    <style>
+      @font-face {
+        font-family: "Grease";
+        src: url("grease-font.woff2") format("woff2");
+        font-weight: normal;
+        font-style: normal;
+      }
+      /* Flashcard 3D flip */
+      .fc-scene {
+        perspective: 1000px;
+      }
+      .fc-card-inner {
+        transform-style: preserve-3d;
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .fc-card-inner.flipped {
+        transform: rotateY(180deg);
+      }
+      .fc-face {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+      .fc-face-back {
+        transform: rotateY(180deg);
+      }
+      /* Segmented progress bar */
+      .seg-bar {
+        display: flex;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      src="https://unpkg.com/react@18/umd/react.development.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+      crossorigin
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-gray-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // ─── Hash router ──────────────────────────────────────────────────
+      function useHashRoute() {
+        const [route, setRoute] = useState(
+          window.location.hash.slice(1) || "home",
+        );
+        useEffect(() => {
+          const onHash = () =>
+            setRoute(window.location.hash.slice(1) || "home");
+          window.addEventListener("hashchange", onHash);
+          return () => window.removeEventListener("hashchange", onHash);
+        }, []);
+        return route;
+      }
+
+      // ─── Header ───────────────────────────────────────────────────────
+      function Header() {
+        const [open, setOpen] = useState(false);
+        const pages = [
+          { hash: "home", label: "Home" },
+          { hash: "categories", label: "Categories" },
+          { hash: "phrasal-verbs", label: "Phrasal Verbs" },
+          { hash: "articles", label: "Articles" },
+          { hash: "modal-verbs", label: "Modal Verbs" },
+          { hash: "verbs", label: "Verbs" },
+          { hash: "prepositions", label: "Prepositions" },
+          { hash: "dictionary", label: "Dictionary" },
+        ];
+        const navigate = (h) => {
+          window.location.hash = h;
+          setOpen(false);
+        };
+        return (
+          <>
+            <div className="absolute top-4 left-4 z-20">
+              <button
+                onClick={() => setOpen((o) => !o)}
+                className="flex flex-col justify-between w-8 h-6 focus:outline-none"
+              >
+                <span className="block h-1 bg-gray-700"></span>
+                <span className="block h-1 bg-gray-700"></span>
+                <span className="block h-1 bg-gray-700"></span>
+              </button>
+            </div>
+            {open && (
+              <div
+                className="fixed inset-0 bg-black bg-opacity-50 z-10"
+                onClick={() => setOpen(false)}
+              />
+            )}
+            <div
+              className={`fixed top-0 left-0 h-full w-48 bg-white shadow-lg z-20 transform ${open ? "translate-x-0" : "-translate-x-full"} transition-transform duration-200`}
+            >
+              <nav className="mt-16 flex flex-col space-y-4 px-4">
+                {pages.map((p) => (
+                  <button
+                    key={p.hash}
+                    onClick={() => navigate(p.hash)}
+                    className="text-gray-800 text-lg text-left hover:text-blue-600"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </>
+        );
+      }
+
+      // ─── Home ─────────────────────────────────────────────────────────
+      function Home() {
+        return (
+          <div className="relative w-full h-screen overflow-hidden">
+            <video
+              className="absolute top-0 left-0 w-full h-full object-cover"
+              src="./video/5649967-hd_1080_1920_25fps.mp4"
+              autoPlay
+              muted
+              loop
+            />
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-black bg-opacity-40">
+              <h1
+                className="text-6xl md:text-8xl"
+                style={{ fontFamily: "Grease" }}
+              >
+                English School
+              </h1>
+              <button
+                onClick={() => (window.location.hash = "categories")}
+                className="mt-8 px-6 py-3 text-xl bg-blue-600 rounded-full"
+              >
+                Start
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // ─── Categories ───────────────────────────────────────────────────
+      function Categories() {
+        const topics = [
+          { hash: "phrasal-verbs", label: "Phrasal Verbs" },
+          { hash: "articles", label: "Articles" },
+          { hash: "modal-verbs", label: "Modal Verbs" },
+          { hash: "verbs", label: "Verbs" },
+          { hash: "prepositions", label: "Prepositions" },
+          { hash: "dictionary", label: "Dictionary" },
+        ];
+        return (
+          <div className="min-h-screen flex items-center justify-center p-8 bg-gray-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {topics.map((t) => (
+                <div
+                  key={t.hash}
+                  onClick={() => (window.location.hash = t.hash)}
+                  className="cursor-pointer bg-white p-6 rounded-lg shadow-lg hover:shadow-2xl text-center"
+                >
+                  <h2 className="text-xl font-bold">{t.label}</h2>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // ─── Phrasal Verbs menu ───────────────────────────────────────────
+      function PhrasalMenu() {
+        const verbs = [
+          { hash: "come", label: "COME", practice: "come-practice" },
+          { hash: "look", label: "LOOK", practice: "look-practice" },
+          { hash: "put", label: "PUT", practice: "put-practice" },
+        ];
+        return (
+          <div className="min-h-screen flex items-center justify-center p-8 bg-gray-100">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 w-full max-w-2xl">
+              {verbs.map((v) => (
+                <div key={v.hash} className="flex flex-col gap-3">
+                  <div
+                    onClick={() => (window.location.hash = v.hash)}
+                    className="cursor-pointer bg-white p-6 rounded-lg shadow-lg hover:shadow-2xl text-center"
+                  >
+                    <h2 className="text-2xl font-bold">{v.label}</h2>
+                    <p className="text-sm text-gray-500 mt-1">Study the list</p>
+                  </div>
+                  <div
+                    onClick={() => (window.location.hash = v.practice)}
+                    className="cursor-pointer bg-blue-600 text-white p-4 rounded-lg shadow-lg hover:bg-blue-700 text-center"
+                  >
+                    <p className="font-semibold">Practice {v.label}</p>
+                    <p className="text-xs text-blue-100 mt-0.5">
+                      Flashcards &amp; quizzes
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // ─── COME data ────────────────────────────────────────────────────
+      const comePhrasalVerbs = [
+        {
+          verb: "come across",
+          meanings: ["incontrare per caso", "imbattersi in"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "I came across an old photo.",
+              it: "Mi sono imbattuto in una vecchia foto.",
+            },
+            { en: "She came across as rude.", it: "È sembrata scortese." },
+            {
+              en: "He came across some opportunities.",
+              it: "Si è imbattuto in opportunità.",
+            },
+          ],
+        },
+        {
+          verb: "come along",
+          meanings: ["accompagnare", "andare insieme"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "Do you want to come along?", it: "Vuoi venire con noi?" },
+            {
+              en: "He came along to the meeting.",
+              it: "È venuto alla riunione.",
+            },
+            { en: "She didn't come along.", it: "Non è venuta." },
+          ],
+        },
+        {
+          verb: "come back",
+          meanings: ["ritornare"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "When did you come back?", it: "Quando sei tornato?" },
+            { en: "She came back home late.", it: "È tornata a casa tardi." },
+            {
+              en: "He will come back next week.",
+              it: "Tornerà la prossima settimana.",
+            },
+          ],
+        },
+        {
+          verb: "come down",
+          meanings: ["scendere", "diminuire"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "The price came down.", it: "Il prezzo è sceso." },
+            { en: "Rain came down hard.", it: "La pioggia è caduta forte." },
+            {
+              en: "Temperature came down at night.",
+              it: "La temperatura è scesa di notte.",
+            },
+          ],
+        },
+        {
+          verb: "come in",
+          meanings: ["entrare"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "Please come in.", it: "Prego, entra." },
+            { en: "She came in quietly.", it: "È entrata silenziosamente." },
+            { en: "He came in last.", it: "È arrivato ultimo." },
+          ],
+        },
+        {
+          verb: "come out",
+          meanings: ["uscire", "venire fuori"],
+          separable: false,
+          transitive: false,
+          examples: [
+            {
+              en: "The book came out last year.",
+              it: "Il libro è uscito l'anno scorso.",
+            },
+            {
+              en: "Stains come out in the wash.",
+              it: "Le macchie vengono via in lavatrice.",
+            },
+            { en: "He came out as gay.", it: "Ha fatto coming out." },
+          ],
+        },
+        {
+          verb: "come up",
+          meanings: ["emergere", "sorgere"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "A problem came up.", it: "È sorto un problema." },
+            { en: "His name came up.", it: "È venuto fuori il suo nome." },
+            {
+              en: "Nothing came up in the interview.",
+              it: "Non è emerso nulla durante il colloquio.",
+            },
+          ],
+        },
+        {
+          verb: "come up with",
+          meanings: ["ideare", "inventare"],
+          separable: false,
+          transitive: true,
+          examples: [
+            { en: "She came up with a plan.", it: "Ha ideato un piano." },
+            {
+              en: "He came up with a great idea.",
+              it: "Ha inventato una grande idea.",
+            },
+            {
+              en: "We need to come up with solutions.",
+              it: "Dobbiamo trovare soluzioni.",
+            },
+          ],
+        },
+        {
+          verb: "come over",
+          meanings: ["venire a trovare", "passare da"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "They came over for dinner.", it: "Sono venuti a cena." },
+            { en: "Come over here!", it: "Vieni qui!" },
+            {
+              en: "She came over after work.",
+              it: "È passata dopo il lavoro.",
+            },
+          ],
+        },
+        {
+          verb: "come through",
+          meanings: ["riuscire", "superare"],
+          separable: false,
+          transitive: false,
+          examples: [
+            {
+              en: "He will come through this.",
+              it: "Supererà questo ostacolo.",
+            },
+            { en: "The news came through.", it: "La notizia è arrivata." },
+            { en: "She came through with help.", it: "Ha fornito aiuto." },
+          ],
+        },
+        {
+          verb: "come off",
+          meanings: ["riuscire", "staccarsi"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "Did the plan come off?", it: "Il piano è riuscito?" },
+            { en: "The handle came off.", it: "Il manico si è staccato." },
+            {
+              en: "It came off better than expected.",
+              it: "È andata meglio del previsto.",
+            },
+          ],
+        },
+        {
+          verb: "come on",
+          meanings: ["dai!", "forza!", "progredire"],
+          separable: false,
+          transitive: false,
+          examples: [
+            { en: "Come on, we're late!", it: "Dai, siamo in ritardo!" },
+            {
+              en: "How is the project coming on?",
+              it: "Come sta andando il progetto?",
+            },
+            { en: "Come on, you can do it!", it: "Forza, ce la puoi fare!" },
+          ],
+        },
+      ];
+
+      // ─── LOOK data ────────────────────────────────────────────────────
+      const lookPhrasalVerbs = [
+        {
+          verb: "look after",
+          meanings: ["badare a", "prendersi cura di"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "Can you look after my cat while I'm away?",
+              it: "Puoi badare al mio gatto mentre sono via?",
+            },
+            {
+              en: "She looks after her elderly parents.",
+              it: "Si prende cura dei suoi genitori anziani.",
+            },
+            {
+              en: "He looked after the children all day.",
+              it: "Ha badato ai bambini tutto il giorno.",
+            },
+          ],
+        },
+        {
+          verb: "look at",
+          meanings: ["guardare", "esaminare"],
+          separable: false,
+          transitive: true,
+          examples: [
+            { en: "Look at this photo!", it: "Guarda questa foto!" },
+            {
+              en: "The doctor looked at his arm.",
+              it: "Il dottore ha esaminato il suo braccio.",
+            },
+            {
+              en: "We need to look at the problem.",
+              it: "Dobbiamo esaminare il problema.",
+            },
+          ],
+        },
+        {
+          verb: "look back",
+          meanings: ["guardare indietro", "ripensare al passato"],
+          separable: false,
+          transitive: false,
+          examples: [
+            {
+              en: "I look back on those years with joy.",
+              it: "Ripenso a quegli anni con gioia.",
+            },
+            {
+              en: "Don't look back — keep moving forward.",
+              it: "Non guardare indietro — vai avanti.",
+            },
+            {
+              en: "Looking back, I should have studied more.",
+              it: "Ripensandoci, avrei dovuto studiare di più.",
+            },
+          ],
+        },
+        {
+          verb: "look down on",
+          meanings: ["disprezzare", "guardare dall'alto in basso"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "He looks down on people without a degree.",
+              it: "Disprezza le persone senza laurea.",
+            },
+            {
+              en: "Don't look down on others.",
+              it: "Non guardare gli altri dall'alto in basso.",
+            },
+            {
+              en: "She never looks down on anyone.",
+              it: "Non disprezza mai nessuno.",
+            },
+          ],
+        },
+        {
+          verb: "look for",
+          meanings: ["cercare"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "I'm looking for my keys.",
+              it: "Sto cercando le mie chiavi.",
+            },
+            { en: "What are you looking for?", it: "Cosa stai cercando?" },
+            {
+              en: "She's looking for a new job.",
+              it: "Sta cercando un nuovo lavoro.",
+            },
+          ],
+        },
+        {
+          verb: "look forward to",
+          meanings: ["non vedere l'ora di", "aspettarsi con piacere"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "I'm looking forward to the weekend.",
+              it: "Non vedo l'ora che arrivi il weekend.",
+            },
+            {
+              en: "She looks forward to seeing you.",
+              it: "Non vede l'ora di vederti.",
+            },
+            {
+              en: "We're looking forward to the concert.",
+              it: "Aspettiamo il concerto con piacere.",
+            },
+          ],
+        },
+        {
+          verb: "look into",
+          meanings: ["indagare", "esaminare a fondo"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "The police looked into the case.",
+              it: "La polizia ha indagato sul caso.",
+            },
+            {
+              en: "We'll look into the problem.",
+              it: "Esamineremo il problema a fondo.",
+            },
+            {
+              en: "Can you look into this for me?",
+              it: "Puoi indagare su questo per me?",
+            },
+          ],
+        },
+        {
+          verb: "look out",
+          meanings: ["stare attento", "fare attenzione"],
+          separable: false,
+          transitive: false,
+          examples: [
+            {
+              en: "Look out! There's a car coming!",
+              it: "Attento! Sta arrivando una macchina!",
+            },
+            {
+              en: "Look out for pickpockets.",
+              it: "Stai attento ai borseggiatori.",
+            },
+            {
+              en: "You need to look out in this area.",
+              it: "Devi stare attento in questa zona.",
+            },
+          ],
+        },
+        {
+          verb: "look over",
+          meanings: ["controllare", "dare un'occhiata a"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Can you look over my essay?",
+              it: "Puoi dare un'occhiata al mio saggio?",
+            },
+            {
+              en: "He looked over the contract carefully.",
+              it: "Ha controllato il contratto con cura.",
+            },
+            {
+              en: "She looked it over before signing.",
+              it: "Lo ha controllato prima di firmare.",
+            },
+          ],
+        },
+        {
+          verb: "look up",
+          meanings: ["cercare (informazioni)", "migliorare"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Look up the word in the dictionary.",
+              it: "Cerca la parola nel dizionario.",
+            },
+            {
+              en: "Things are finally looking up.",
+              it: "Le cose stanno finalmente migliorando.",
+            },
+            { en: "I'll look it up online.", it: "Lo cercherò online." },
+          ],
+        },
+        {
+          verb: "look up to",
+          meanings: ["ammirare", "rispettare"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "She looks up to her older sister.",
+              it: "Ammira sua sorella maggiore.",
+            },
+            {
+              en: "The students look up to their teacher.",
+              it: "Gli studenti rispettano il loro insegnante.",
+            },
+            {
+              en: "I've always looked up to him.",
+              it: "L'ho sempre ammirato.",
+            },
+          ],
+        },
+        {
+          verb: "look through",
+          meanings: ["sfogliare", "guardare attraverso"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "She looked through the magazine.",
+              it: "Ha sfogliato la rivista.",
+            },
+            {
+              en: "Look through the window.",
+              it: "Guarda attraverso la finestra.",
+            },
+            {
+              en: "I looked through all the files.",
+              it: "Ho sfogliato tutti i file.",
+            },
+          ],
+        },
+      ];
+
+      // ─── PUT data ─────────────────────────────────────────────────────
+      const putPhrasalVerbs = [
+        {
+          verb: "put away",
+          meanings: ["mettere via", "riporre"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Put your toys away before dinner.",
+              it: "Metti via i tuoi giocattoli prima di cena.",
+            },
+            {
+              en: "She put the book away on the shelf.",
+              it: "Ha riposto il libro sullo scaffale.",
+            },
+            {
+              en: "Put it away — we'll use it later.",
+              it: "Mettilo via — lo useremo dopo.",
+            },
+          ],
+        },
+        {
+          verb: "put back",
+          meanings: ["rimettere a posto", "posticipare"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Put the scissors back when you're done.",
+              it: "Rimetti le forbici a posto quando hai finito.",
+            },
+            {
+              en: "The meeting has been put back to Friday.",
+              it: "La riunione è stata posticipata a venerdì.",
+            },
+            {
+              en: "Put it back where you found it.",
+              it: "Rimettilo dove l'hai trovato.",
+            },
+          ],
+        },
+        {
+          verb: "put down",
+          meanings: ["posare", "mettere giù", "umiliare"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Put down that phone and listen!",
+              it: "Posa quel telefono e ascolta!",
+            },
+            {
+              en: "He's always putting her down in public.",
+              it: "La umilia sempre in pubblico.",
+            },
+            {
+              en: "She put the baby down to sleep.",
+              it: "Ha messo il bambino giù a dormire.",
+            },
+          ],
+        },
+        {
+          verb: "put forward",
+          meanings: ["proporre", "avanzare una proposta"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "She put forward a new idea.",
+              it: "Ha proposto una nuova idea.",
+            },
+            {
+              en: "He put his name forward for the job.",
+              it: "Ha proposto il suo nome per il lavoro.",
+            },
+            {
+              en: "Can you put forward your suggestions?",
+              it: "Puoi avanzare i tuoi suggerimenti?",
+            },
+          ],
+        },
+        {
+          verb: "put in",
+          meanings: ["installare", "inserire", "dedicare (tempo/sforzo)"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "We're putting in a new kitchen.",
+              it: "Stiamo installando una nuova cucina.",
+            },
+            {
+              en: "She puts in a lot of effort at work.",
+              it: "Dedica molto impegno al lavoro.",
+            },
+            {
+              en: "He put in a request for a day off.",
+              it: "Ha presentato una richiesta di giorno libero.",
+            },
+          ],
+        },
+        {
+          verb: "put off",
+          meanings: ["rimandare", "posticipare", "scoraggiare"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Don't put off what you can do today.",
+              it: "Non rimandare a domani quel che puoi fare oggi.",
+            },
+            {
+              en: "The rain put me off going out.",
+              it: "La pioggia mi ha scoraggiato dall'uscire.",
+            },
+            {
+              en: "The meeting was put off until next week.",
+              it: "La riunione è stata rinviata alla prossima settimana.",
+            },
+          ],
+        },
+        {
+          verb: "put on",
+          meanings: ["indossare", "mettere su", "fingere"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Put on your coat — it's cold.",
+              it: "Metti il cappotto — fa freddo.",
+            },
+            { en: "She put on some music.", it: "Ha messo su della musica." },
+            {
+              en: "He's putting on a brave face.",
+              it: "Sta fingendo di essere coraggioso.",
+            },
+          ],
+        },
+        {
+          verb: "put out",
+          meanings: ["spegnere", "produrre", "infastidire"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Put out the fire before leaving.",
+              it: "Spegni il fuoco prima di andare.",
+            },
+            {
+              en: "The band puts out a new album every year.",
+              it: "La band produce un nuovo album ogni anno.",
+            },
+            {
+              en: "I hope I'm not putting you out.",
+              it: "Spero di non disturbarti.",
+            },
+          ],
+        },
+        {
+          verb: "put through",
+          meanings: ["passare al telefono", "sottoporre a"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "I'll put you through to the manager.",
+              it: "La passo al direttore.",
+            },
+            {
+              en: "She was put through a lot of stress.",
+              it: "È stata sottoposta a molto stress.",
+            },
+            {
+              en: "Can you put me through to reception?",
+              it: "Puoi passarmi la reception?",
+            },
+          ],
+        },
+        {
+          verb: "put together",
+          meanings: ["assemblare", "mettere insieme"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Can you put this shelf together?",
+              it: "Puoi assemblare questo scaffale?",
+            },
+            {
+              en: "She put together a great team.",
+              it: "Ha messo insieme una grande squadra.",
+            },
+            {
+              en: "He put the report together overnight.",
+              it: "Ha assemblato il report durante la notte.",
+            },
+          ],
+        },
+        {
+          verb: "put up",
+          meanings: ["alzare", "ospitare", "aumentare (prezzi)"],
+          separable: true,
+          transitive: true,
+          examples: [
+            {
+              en: "Can you put me up for the night?",
+              it: "Puoi ospitarmi per la notte?",
+            },
+            {
+              en: "They put up the prices again.",
+              it: "Hanno aumentato ancora i prezzi.",
+            },
+            {
+              en: "Put your hand up if you know the answer.",
+              it: "Alza la mano se conosci la risposta.",
+            },
+          ],
+        },
+        {
+          verb: "put up with",
+          meanings: ["sopportare", "tollerare"],
+          separable: false,
+          transitive: true,
+          examples: [
+            {
+              en: "I can't put up with this noise anymore.",
+              it: "Non riesco più a sopportare questo rumore.",
+            },
+            {
+              en: "She puts up with a lot from him.",
+              it: "Sopporta molto da lui.",
+            },
+            { en: "How do you put up with it?", it: "Come fai a tollerarlo?" },
+          ],
+        },
+      ];
+
+      // ─── Generic Phrasal Verb list page ──────────────────────────────
+      function PhrasalList({ verb, data }) {
+        const speak = (text) => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-GB";
+          const v = window.speechSynthesis
+            .getVoices()
+            .find(
+              (v) =>
+                v.lang === "en-GB" && v.name.toLowerCase().includes("male"),
+            );
+          if (v) u.voice = v;
+          window.speechSynthesis.speak(u);
+        };
+        return (
+          <div className="min-h-screen p-8 bg-gray-100">
+            <div className="flex items-center justify-between mb-6 max-w-5xl mx-auto">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => (window.location.hash = "phrasal-verbs")}
+                  className="text-blue-600 text-sm pl-10"
+                >
+                  ← Back
+                </button>
+                <h2 className="text-3xl font-bold">{verb} Phrasal Verbs</h2>
+              </div>
+              <button
+                onClick={() =>
+                  (window.location.hash = `${verb.toLowerCase()}-practice`)
+                }
+                className="px-5 py-2 bg-blue-600 text-white rounded-full font-semibold hover:bg-blue-700"
+              >
+                Practice →
+              </button>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
+              {data.map((p) => (
+                <div key={p.verb} className="bg-white p-6 rounded-lg shadow-lg">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-2xl font-semibold">{p.verb}</h3>
+                    <button
+                      onClick={() => speak(p.verb)}
+                      className="text-blue-600 text-lg"
+                    >
+                      🔊
+                    </button>
+                  </div>
+                  <p>
+                    <strong>Meanings:</strong> {p.meanings.join("; ")}
+                  </p>
+                  <p>
+                    <strong>Separable:</strong> {p.separable ? "Yes" : "No"}
+                  </p>
+                  <p>
+                    <strong>Transitive:</strong> {p.transitive ? "Yes" : "No"}
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    {p.examples.map((ex, i) => (
+                      <div key={i} className="flex items-start space-x-2">
+                        <button
+                          onClick={() => speak(ex.en)}
+                          className="text-blue-600"
+                        >
+                          🔊
+                        </button>
+                        <div>
+                          <p>{ex.en}</p>
+                          <p className="italic text-gray-600">{ex.it}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // ─── Articles ─────────────────────────────────────────────────────
+      const articlesData = [
+        {
+          article: "a / an",
+          use: "Per indicare un singolo elemento non specificato",
+          exceptions: "Davanti a parole che iniziano per vocale si usa 'an'",
+          examples: [
+            { en: "I saw a bird.", it: "Ho visto un uccello." },
+            { en: "Can I have an apple?", it: "Posso avere una mela?" },
+            { en: "She has a car.", it: "Lei ha una macchina." },
+          ],
+        },
+        {
+          article: "the",
+          use: "Per indicare qualcosa di già noto o unico",
+          exceptions: "Con nomi di paesi plurali (The Netherlands)",
+          examples: [
+            { en: "The sun is bright.", it: "Il sole è luminoso." },
+            { en: "She went to the theatre.", it: "È andata a teatro." },
+            { en: "Close the door.", it: "Chiudi la porta." },
+          ],
+        },
+        {
+          article: "zero article",
+          use: "Con nomi propri, concetti generali e sostantivi non numerabili",
+          exceptions: "Nessun articolo prima di nomi di città o pasti",
+          examples: [
+            { en: "Water is essential.", it: "L'acqua è essenziale." },
+            { en: "I live in Rome.", it: "Abito a Roma." },
+            { en: "She likes music.", it: "Le piace la musica." },
+          ],
+        },
+      ];
+
+      function ArticlesPage() {
+        const speak = (text) => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-GB";
+          const v = window.speechSynthesis
+            .getVoices()
+            .find(
+              (v) =>
+                v.lang === "en-GB" && v.name.toLowerCase().includes("male"),
+            );
+          if (v) u.voice = v;
+          window.speechSynthesis.speak(u);
+        };
+        return (
+          <div className="min-h-screen p-8 bg-gray-100">
+            <h2 className="text-3xl font-bold text-center mb-6">Articles</h2>
+            <p className="mb-8">
+              Gli articoli in inglese sono "a/an", "the" e l'articolo zero. Ecco
+              come e quando usarli:
+            </p>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {articlesData.map((a) => (
+                <div
+                  key={a.article}
+                  className="bg-white p-6 rounded-lg shadow-lg"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-2xl font-semibold">{a.article}</h3>
+                    <button
+                      onClick={() => speak(a.article)}
+                      className="text-blue-600"
+                    >
+                      🔊
+                    </button>
+                  </div>
+                  <p>
+                    <strong>Uso:</strong> {a.use}
+                  </p>
+                  <p>
+                    <strong>Eccezioni:</strong> {a.exceptions}
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    {a.examples.map((ex, i) => (
+                      <div key={i} className="flex items-start space-x-2">
+                        <button
+                          onClick={() => speak(ex.en)}
+                          className="text-blue-600"
+                        >
+                          🔊
+                        </button>
+                        <div>
+                          <p>{ex.en}</p>
+                          <p className="italic text-gray-600">{ex.it}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // ─── Dictionary ───────────────────────────────────────────────────
+      function DictionaryPage() {
+        const [query, setQuery] = useState("");
+        const [defs, setDefs] = useState([]);
+        const [translation, setTranslation] = useState(null);
+        const [lang, setLang] = useState("it");
+        const [loading, setLoading] = useState(false);
+        const [error, setError] = useState("");
+
+        const LANGS = {
+          it: {
+            label: "English → Italiano",
+            from: "en",
+            to: "it",
+            toVoice: "it-IT",
+            placeholder: "Enter an English word...",
+          },
+          en: {
+            label: "Italiano → English",
+            from: "it",
+            to: "en",
+            toVoice: "en-GB",
+            placeholder: "Scrivi una parola italiana...",
+          },
+          es: {
+            label: "English → Español",
+            from: "en",
+            to: "es",
+            toVoice: "es-ES",
+            placeholder: "Enter an English word...",
+          },
+          fr: {
+            label: "English → Français",
+            from: "en",
+            to: "fr",
+            toVoice: "fr-FR",
+            placeholder: "Enter an English word...",
+          },
+          ar: {
+            label: "English → العربية",
+            from: "en",
+            to: "ar",
+            toVoice: "ar-SA",
+            placeholder: "Enter an English word...",
+          },
+        };
+        const cfg = LANGS[lang];
+
+        const speak = (text, voiceLang = "en-GB") => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = voiceLang;
+          window.speechSynthesis.speak(u);
+        };
+
+        const handleLangChange = (newLang) => {
+          setLang(newLang);
+          setQuery("");
+          setDefs([]);
+          setTranslation(null);
+          setError("");
+        };
+
+        const handleSearch = async () => {
+          if (!query.trim()) return;
+          setError("");
+          setDefs([]);
+          setTranslation(null);
+          setLoading(true);
+          try {
+            // English definitions — only when source language is English
+            if (cfg.from === "en") {
+              try {
+                const dRes = await fetch(
+                  `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(query.trim())}`,
+                );
+                if (dRes.ok) {
+                  const [entry] = await dRes.json();
+                  setDefs(
+                    entry.meanings
+                      .flatMap((m) => m.definitions.map((d) => d.definition))
+                      .slice(0, 6),
+                  );
+                }
+              } catch (e) {}
+            }
+
+            // Bilingual translation via MyMemory (free, no API key needed)
+            const pair = `${cfg.from}|${cfg.to}`;
+            const tRes = await fetch(
+              `https://api.mymemory.translated.net/get?q=${encodeURIComponent(query.trim())}&langpair=${pair}`,
+            );
+            if (!tRes.ok) throw new Error("Translation service unavailable.");
+            const tJson = await tRes.json();
+            if (
+              tJson.responseStatus === 200 &&
+              tJson.responseData?.translatedText
+            ) {
+              const main = tJson.responseData.translatedText;
+              const extras = (tJson.matches || [])
+                .filter(
+                  (m) => parseFloat(m.match) >= 0.7 && m.translation !== main,
+                )
+                .map((m) => m.translation)
+                .filter((t, i, arr) => arr.indexOf(t) === i)
+                .slice(0, 4);
+              setTranslation({ main, extras });
+            } else {
+              setError("No translation found.");
+            }
+          } catch (e) {
+            setError(e.message || "Network error. Please try again.");
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        return (
+          <div className="min-h-screen p-8 bg-gray-100 space-y-6">
+            <h2 className="text-3xl font-bold text-center">Dictionary</h2>
+
+            {/* Search controls */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <input
+                type="text"
+                placeholder={cfg.placeholder}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                className="px-4 py-2 border rounded-lg w-72 focus:outline-none focus:border-blue-400"
+              />
+              <select
+                value={lang}
+                onChange={(e) => handleLangChange(e.target.value)}
+                className="px-4 py-2 border rounded-lg bg-white"
+              >
+                {Object.entries(LANGS).map(([key, c]) => (
+                  <option key={key} value={key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={handleSearch}
+                disabled={loading}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
+              >
+                {loading ? "..." : "Search"}
+              </button>
+            </div>
+
+            {error && (
+              <p className="text-red-500 text-center text-sm">{error}</p>
+            )}
+
+            <div className="max-w-2xl mx-auto space-y-4">
+              {/* Translation result */}
+              {translation && (
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
+                    Translation
+                  </h3>
+                  <div className="flex items-center gap-3 mb-3">
+                    <p className="text-2xl font-bold text-blue-600">
+                      {translation.main}
+                    </p>
+                    <button
+                      onClick={() => speak(translation.main, cfg.toVoice)}
+                      className="text-gray-300 hover:text-blue-500 transition-colors"
+                    >
+                      🔊
+                    </button>
+                  </div>
+                  {translation.extras.length > 0 && (
+                    <div className="border-t border-gray-50 pt-3 space-y-1.5">
+                      <p className="text-xs text-gray-400 mb-2">Also:</p>
+                      {translation.extras.map((t, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center gap-2 text-gray-600 text-sm"
+                        >
+                          <button
+                            onClick={() => speak(t, cfg.toVoice)}
+                            className="text-gray-300 hover:text-blue-500 transition-colors"
+                          >
+                            🔊
+                          </button>
+                          <span>{t}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* English definitions */}
+              {defs.length > 0 && (
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
+                    English definitions
+                  </h3>
+                  <ul className="space-y-2">
+                    {defs.map((d, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <button
+                          onClick={() => speak(d, "en-GB")}
+                          className="text-gray-300 hover:text-blue-500 transition-colors mt-0.5 shrink-0"
+                        >
+                          🔊
+                        </button>
+                        <span className="text-gray-700 text-sm leading-relaxed">
+                          {d}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      // ─── Stub ─────────────────────────────────────────────────────────
+      function Stub({ title }) {
+        return (
+          <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gray-100">
+            <h2 className="text-3xl font-bold">{title}</h2>
+            <p className="mt-4 text-gray-600">Lezione in arrivo…</p>
+          </div>
+        );
+      }
+
+      // ─── PRACTICE COMPONENT ───────────────────────────────────────────
+      function PhrasalPractice({ data, title, storageKey, backHash }) {
+        const origLen = data.length;
+        const LS_PROG = `eng_${storageKey}_prog`;
+        const LS_META = `eng_${storageKey}_meta`;
+
+        // All mutable game state in a single ref — avoids stale closure problems
+        const g = useRef({
+          mainDeck: [],
+          reviewDeck: [],
+          idx: 0,
+          phase: "main",
+          streak: 0,
+          sessionBest: 0,
+          counts: { ok: 0, mid: 0, no: 0 },
+          progress: {},
+          meta: { bestStreak: 0, totalSessions: 0 },
+          mode: "flash",
+          studyMode: "all",
+          currentCard: null,
+          mcOptions: [],
+          mcAnswered: null,
+          flipped: false,
+          phaseBadge: false,
+          summaryData: null,
+        });
+
+        const [screen, setScreen] = useState("loading");
+        const [tick, setTick] = useState(0);
+        const repaint = () => setTick((t) => t + 1);
+
+        const save = () => {
+          try {
+            localStorage.setItem(LS_PROG, JSON.stringify(g.current.progress));
+            localStorage.setItem(LS_META, JSON.stringify(g.current.meta));
+          } catch (e) {}
+        };
+
+        useEffect(() => {
+          try {
+            const p = localStorage.getItem(LS_PROG);
+            const m = localStorage.getItem(LS_META);
+            if (p) g.current.progress = JSON.parse(p);
+            if (m) g.current.meta = JSON.parse(m);
+          } catch (e) {}
+          setScreen("dashboard");
+        }, []);
+
+        const shuffle = (arr) => {
+          const a = [...arr];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+
+        const getDashStats = () => {
+          let known = 0,
+            review = 0,
+            unseen = 0;
+          data.forEach((d) => {
+            const p = g.current.progress[d.verb];
+            if (!p) unseen++;
+            else if (p.status === "known") known++;
+            else review++;
+          });
+          return { known, review, unseen };
+        };
+
+        const getCurrentCard = () => {
+          const arr =
+            g.current.phase === "main"
+              ? g.current.mainDeck
+              : g.current.reviewDeck;
+          return arr[g.current.idx];
+        };
+
+        const genMcOptions = (card) => {
+          const others = shuffle(
+            data.filter((d) => d.verb !== card.verb),
+          ).slice(0, 3);
+          return shuffle([card, ...others]);
+        };
+
+        const loadCard = () => {
+          const arr =
+            g.current.phase === "main"
+              ? g.current.mainDeck
+              : g.current.reviewDeck;
+          if (g.current.idx >= arr.length) {
+            if (g.current.phase === "main" && g.current.reviewDeck.length > 0) {
+              g.current.phase = "review";
+              g.current.idx = 0;
+              g.current.phaseBadge = true;
+              loadCard();
+              return;
+            } else {
+              const c = g.current.counts;
+              const pct = Math.round((c.ok / Math.max(origLen, 1)) * 100);
+              g.current.summaryData = {
+                ok: c.ok,
+                mid: c.mid,
+                no: c.no,
+                pct,
+                sessionBest: g.current.sessionBest,
+              };
+              save();
+              setScreen("summary");
+              return;
+            }
+          }
+          const card = getCurrentCard();
+          g.current.currentCard = card;
+          g.current.flipped = false;
+          if (g.current.mode === "mc") {
+            g.current.mcOptions = genMcOptions(card);
+            g.current.mcAnswered = null;
+          }
+          repaint();
+        };
+
+        const startGame = (sm) => {
+          g.current.studyMode = sm;
+          const pool =
+            sm === "weak"
+              ? data.filter((d) => {
+                  const p = g.current.progress[d.verb];
+                  return !p || p.status !== "known";
+                })
+              : data;
+          g.current.mainDeck = shuffle(pool.length > 0 ? pool : data);
+          g.current.reviewDeck = [];
+          g.current.idx = 0;
+          g.current.phase = "main";
+          g.current.streak = 0;
+          g.current.sessionBest = 0;
+          g.current.counts = { ok: 0, mid: 0, no: 0 };
+          g.current.phaseBadge = false;
+          g.current.meta.totalSessions++;
+          save();
+          setScreen("game");
+          setTimeout(loadCard, 0);
+        };
+
+        const switchMode = (m) => {
+          g.current.mode = m;
+          startGame(g.current.studyMode);
+        };
+
+        const flipCard = () => {
+          g.current.flipped = !g.current.flipped;
+          repaint();
+        };
+
+        const updateCardProgress = (verb, result) => {
+          const prog = g.current.progress;
+          if (!prog[verb])
+            prog[verb] = { status: "unknown", timesCorrect: 0, timesSeen: 0 };
+          const p = prog[verb];
+          p.timesSeen++;
+          if (result === "ok") {
+            p.status = "known";
+            p.timesCorrect++;
+            g.current.streak++;
+            g.current.sessionBest = Math.max(
+              g.current.sessionBest,
+              g.current.streak,
+            );
+            if (g.current.streak > g.current.meta.bestStreak)
+              g.current.meta.bestStreak = g.current.streak;
+          } else if (result === "mid") {
+            if (p.status !== "known") p.status = "review";
+          } else {
+            p.status = "unknown";
+            g.current.streak = 0;
+          }
+          save();
+        };
+
+        const answer = (type) => {
+          updateCardProgress(g.current.currentCard.verb, type);
+          g.current.counts[type]++;
+          if (type === "mid" && g.current.phase === "main")
+            g.current.reviewDeck.push(g.current.currentCard);
+          g.current.idx++;
+          setTimeout(loadCard, 180);
+        };
+
+        const mcAnswer = (opt) => {
+          if (g.current.mcAnswered) return;
+          const correct = opt.verb === g.current.currentCard.verb;
+          updateCardProgress(g.current.currentCard.verb, correct ? "ok" : "no");
+          g.current.counts[correct ? "ok" : "no"]++;
+          g.current.mcAnswered = { correct, selectedVerb: opt.verb };
+          repaint();
+        };
+
+        const mcNext = () => {
+          g.current.idx++;
+          setTimeout(loadCard, 100);
+        };
+
+        const resetProgress = () => {
+          if (!confirm("Reset all your progress? This cannot be undone."))
+            return;
+          g.current.progress = {};
+          g.current.meta = { bestStreak: 0, totalSessions: 0 };
+          save();
+          setScreen("dashboard");
+          repaint();
+        };
+
+        // ── Computed display values ──────────────────────────────────
+        const cardNum = () => {
+          const total = g.current.mainDeck.length + g.current.reviewDeck.length;
+          return `${g.current.idx + 1} / ${Math.max(origLen, total)}`;
+        };
+        const progressPct = () =>
+          Math.min(
+            Math.round((g.current.idx / Math.max(origLen, 1)) * 100),
+            99,
+          );
+
+        // ── RENDER: LOADING ──────────────────────────────────────────
+        if (screen === "loading") {
+          return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-100">
+              <p className="text-gray-400">Loading your progress...</p>
+            </div>
+          );
+        }
+
+        // ── RENDER: DASHBOARD ────────────────────────────────────────
+        if (screen === "dashboard") {
+          const { known, review, unseen } = getDashStats();
+          const total = data.length;
+          const knownPct = Math.round((known / total) * 100);
+          const reviewPct = Math.round((review / total) * 100);
+          const weakCount = data.filter((d) => {
+            const p = g.current.progress[d.verb];
+            return !p || p.status !== "known";
+          }).length;
+          return (
+            <div className="min-h-screen bg-gray-100 p-6">
+              <div className="max-w-md mx-auto">
+                {/* Header */}
+                <div className="flex items-center mb-6 pt-2">
+                  <button
+                    onClick={() => (window.location.hash = backHash)}
+                    className="text-blue-600 mr-4 text-sm"
+                  >
+                    ← Back
+                  </button>
+                  <h2 className="text-2xl font-bold">Practice: {title}</h2>
+                </div>
+
+                {/* Segmented progress bar */}
+                <div className="seg-bar bg-gray-200 mb-2">
+                  <div
+                    style={{ width: knownPct + "%" }}
+                    className="bg-green-500 transition-all duration-500"
+                  ></div>
+                  <div
+                    style={{ width: reviewPct + "%" }}
+                    className="bg-yellow-400 transition-all duration-500"
+                  ></div>
+                </div>
+                <div className="flex justify-between text-xs text-gray-400 mb-5">
+                  <span className="text-green-600 font-medium">
+                    {knownPct}% mastered
+                  </span>
+                  <span>{total} cards total</span>
+                </div>
+
+                {/* Stats grid */}
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                  <div className="bg-white rounded-xl p-4 text-center shadow-sm">
+                    <p className="text-xs text-gray-400 mb-1">Mastered</p>
+                    <p className="text-2xl font-bold text-green-600">{known}</p>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 text-center shadow-sm">
+                    <p className="text-xs text-gray-400 mb-1">To review</p>
+                    <p className="text-2xl font-bold text-yellow-500">
+                      {review}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 text-center shadow-sm">
+                    <p className="text-xs text-gray-400 mb-1">New</p>
+                    <p className="text-2xl font-bold text-gray-500">{unseen}</p>
+                  </div>
+                </div>
+
+                {/* Meta row */}
+                <div className="flex justify-center gap-8 text-sm text-gray-500 mb-6">
+                  <span>
+                    Best streak:{" "}
+                    <strong className="text-yellow-600">
+                      {g.current.meta.bestStreak}
+                    </strong>
+                  </span>
+                  <span>
+                    Sessions:{" "}
+                    <strong className="text-gray-700">
+                      {g.current.meta.totalSessions}
+                    </strong>
+                  </span>
+                </div>
+
+                {/* Study buttons */}
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  <button
+                    onClick={() => startGame("all")}
+                    className="bg-blue-600 text-white rounded-xl py-4 font-semibold hover:bg-blue-700 transition-colors"
+                  >
+                    Study all
+                  </button>
+                  <button
+                    onClick={() => startGame("weak")}
+                    disabled={weakCount === 0}
+                    className="bg-white border-2 border-gray-200 rounded-xl py-4 font-semibold text-gray-700 hover:border-blue-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {weakCount > 0
+                      ? `Weak spots (${weakCount})`
+                      : "All mastered!"}
+                  </button>
+                </div>
+
+                <button
+                  onClick={resetProgress}
+                  className="w-full text-xs text-gray-300 py-2 hover:text-red-400 transition-colors"
+                >
+                  Reset all progress
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        // ── RENDER: GAME ─────────────────────────────────────────────
+        if (screen === "game") {
+          const {
+            mode,
+            currentCard,
+            flipped,
+            counts,
+            streak,
+            phaseBadge,
+            mcOptions,
+            mcAnswered,
+          } = g.current;
+          const isFlash = mode === "flash";
+
+          return (
+            <div className="min-h-screen bg-gray-100 p-6">
+              <div className="max-w-md mx-auto">
+                {/* Mode toggle */}
+                <div className="flex mb-4 bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100">
+                  <button
+                    onClick={() => switchMode("flash")}
+                    className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${isFlash ? "bg-blue-600 text-white" : "text-gray-500 hover:bg-gray-50"}`}
+                  >
+                    Flashcards
+                  </button>
+                  <button
+                    onClick={() => switchMode("mc")}
+                    className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${!isFlash ? "bg-blue-600 text-white" : "text-gray-500 hover:bg-gray-50"}`}
+                  >
+                    Multiple choice
+                  </button>
+                </div>
+
+                {/* Progress bar */}
+                <div className="h-1.5 bg-gray-200 rounded-full mb-4">
+                  <div
+                    style={{ width: progressPct() + "%" }}
+                    className="h-full bg-green-500 rounded-full transition-all duration-400"
+                  ></div>
+                </div>
+
+                {/* Stats */}
+                <div className="grid grid-cols-3 gap-2 mb-3">
+                  <div className="bg-white rounded-lg p-2.5 text-center shadow-sm">
+                    <p className="text-xs text-gray-400">Know it</p>
+                    <p className="text-xl font-bold text-green-600">
+                      {counts.ok}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 text-center shadow-sm">
+                    <p className="text-xs text-gray-400">
+                      {isFlash ? "Review" : "Correct"}
+                    </p>
+                    <p
+                      className={`text-xl font-bold ${isFlash ? "text-yellow-500" : "text-green-600"}`}
+                    >
+                      {counts.mid}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 text-center shadow-sm">
+                    <p className="text-xs text-gray-400">Don't know</p>
+                    <p className="text-xl font-bold text-red-500">
+                      {counts.no}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Counter + streak */}
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs text-gray-400">{cardNum()}</span>
+                  {streak > 0 && (
+                    <span className="text-sm font-semibold text-yellow-600">
+                      Streak: {streak}
+                    </span>
+                  )}
+                </div>
+                {phaseBadge && (
+                  <p className="text-center text-xs text-yellow-600 font-semibold mb-2">
+                    Review round
+                  </p>
+                )}
+
+                {/* ── Flashcard mode ── */}
+                {isFlash && currentCard && (
+                  <>
+                    <div
+                      className="fc-scene h-48 mb-3 cursor-pointer"
+                      onClick={flipCard}
+                    >
+                      <div
+                        className={`fc-card-inner relative w-full h-full ${flipped ? "flipped" : ""}`}
+                      >
+                        {/* Front */}
+                        <div className="fc-face absolute inset-0 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center p-6">
+                          <p className="text-xs text-gray-300 mb-3">
+                            Tap to flip
+                          </p>
+                          <p className="text-xl font-semibold text-center text-gray-800 leading-relaxed">
+                            {currentCard.meanings.join("  •  ")}
+                          </p>
+                        </div>
+                        {/* Back */}
+                        <div className="fc-face fc-face-back absolute inset-0 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center p-6">
+                          <p className="text-2xl font-bold text-green-600 mb-1">
+                            {currentCard.verb}
+                          </p>
+                          <p className="text-xs text-gray-400 mb-3">
+                            Meanings: {currentCard.meanings.join(" / ")}
+                          </p>
+                          <p className="text-sm text-gray-600 text-center">
+                            "{currentCard.examples[0].en}"
+                          </p>
+                          <p className="text-xs text-gray-400 italic text-center mt-1">
+                            {currentCard.examples[0].it}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    {!flipped ? (
+                      <p className="text-center text-xs text-gray-400 mb-4">
+                        Tap the card to reveal the answer
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          onClick={() => answer("ok")}
+                          className="border-2 border-green-200 text-green-600 bg-white rounded-xl py-3 font-semibold text-sm hover:bg-green-50 transition-colors flex flex-col items-center gap-1"
+                        >
+                          ✓{" "}
+                          <span className="text-xs font-normal text-gray-400">
+                            Know it
+                          </span>
+                        </button>
+                        <button
+                          onClick={() => answer("mid")}
+                          className="border-2 border-yellow-200 text-yellow-600 bg-white rounded-xl py-3 font-semibold text-sm hover:bg-yellow-50 transition-colors flex flex-col items-center gap-1"
+                        >
+                          ↻{" "}
+                          <span className="text-xs font-normal text-gray-400">
+                            Review
+                          </span>
+                        </button>
+                        <button
+                          onClick={() => answer("no")}
+                          className="border-2 border-red-200 text-red-500 bg-white rounded-xl py-3 font-semibold text-sm hover:bg-red-50 transition-colors flex flex-col items-center gap-1"
+                        >
+                          ✗{" "}
+                          <span className="text-xs font-normal text-gray-400">
+                            Don't know
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* ── Multiple choice mode ── */}
+                {!isFlash && currentCard && (
+                  <>
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-3 min-h-20 flex items-center justify-center">
+                      <p className="text-xl font-semibold text-center text-gray-800 leading-relaxed">
+                        {currentCard.meanings.join("  •  ")}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 mb-3">
+                      {mcOptions.map((opt) => {
+                        let extra =
+                          "border-gray-200 text-gray-700 hover:bg-gray-50";
+                        if (
+                          mcAnswered &&
+                          mcAnswered.selectedVerb === opt.verb
+                        ) {
+                          extra = mcAnswered.correct
+                            ? "border-green-500 bg-green-50 text-green-700"
+                            : "border-red-400 bg-red-50 text-red-600";
+                        }
+                        return (
+                          <button
+                            key={opt.verb}
+                            onClick={() => mcAnswer(opt)}
+                            disabled={!!mcAnswered}
+                            className={`border-2 rounded-xl py-3 px-2 text-sm font-semibold text-center bg-white transition-colors disabled:cursor-default ${extra}`}
+                          >
+                            {opt.verb}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {mcAnswered && (
+                      <button
+                        onClick={mcNext}
+                        className="w-full bg-blue-600 text-white rounded-xl py-3 font-semibold hover:bg-blue-700 transition-colors"
+                      >
+                        Next →
+                      </button>
+                    )}
+                  </>
+                )}
+
+                <button
+                  onClick={() => {
+                    setScreen("dashboard");
+                    repaint();
+                  }}
+                  className="w-full text-xs text-gray-300 py-3 mt-2 hover:text-gray-500 transition-colors"
+                >
+                  ← Back to dashboard
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        // ── RENDER: SUMMARY ──────────────────────────────────────────
+        if (screen === "summary") {
+          const s = g.current.summaryData;
+          const isFlash = g.current.mode === "flash";
+          return (
+            <div className="min-h-screen bg-gray-100 p-6 flex items-center">
+              <div className="max-w-md mx-auto w-full">
+                <div className="bg-white rounded-2xl shadow-sm p-8">
+                  <h2 className="text-2xl font-bold text-center mb-1">
+                    Session complete!
+                  </h2>
+                  <p className="text-center text-gray-500 mb-1">
+                    You got {s.pct}% right
+                  </p>
+                  {s.sessionBest > 0 && (
+                    <p className="text-center text-yellow-600 text-sm font-semibold mb-5">
+                      Best streak: {s.sessionBest} in a row
+                    </p>
+                  )}
+                  <div className="grid grid-cols-3 gap-3 mb-6">
+                    <div className="bg-gray-50 rounded-xl p-3 text-center">
+                      <p className="text-xs text-gray-400 mb-1">Know it</p>
+                      <p className="text-2xl font-bold text-green-600">
+                        {s.ok}
+                      </p>
+                    </div>
+                    <div className="bg-gray-50 rounded-xl p-3 text-center">
+                      <p className="text-xs text-gray-400 mb-1">
+                        {isFlash ? "Review" : "Correct"}
+                      </p>
+                      <p
+                        className={`text-2xl font-bold ${isFlash ? "text-yellow-500" : "text-green-600"}`}
+                      >
+                        {s.mid}
+                      </p>
+                    </div>
+                    <div className="bg-gray-50 rounded-xl p-3 text-center">
+                      <p className="text-xs text-gray-400 mb-1">Don't know</p>
+                      <p className="text-2xl font-bold text-red-500">{s.no}</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => {
+                        setScreen("dashboard");
+                        repaint();
+                      }}
+                      className="border-2 border-gray-200 rounded-xl py-3 font-semibold text-gray-700 hover:border-blue-400 transition-colors"
+                    >
+                      Dashboard
+                    </button>
+                    <button
+                      onClick={() => startGame(g.current.studyMode)}
+                      className="bg-blue-600 text-white rounded-xl py-3 font-semibold hover:bg-blue-700 transition-colors"
+                    >
+                      Play again
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        return null;
+      }
+
+      // ─── Irregular verbs data ─────────────────────────────────────────
+      const VERB_GROUPS = [
+        {
+          id: "aaa",
+          label: "No change",
+          pattern: "cut → cut → cut",
+          desc: "All three forms are identical",
+          verbs: [
+            { inf: "bet", past: "bet", pp: "bet", it: "scommettere" },
+            {
+              inf: "broadcast",
+              past: "broadcast",
+              pp: "broadcast",
+              it: "trasmettere",
+            },
+            { inf: "burst", past: "burst", pp: "burst", it: "scoppiare" },
+            { inf: "cost", past: "cost", pp: "cost", it: "costare" },
+            { inf: "cut", past: "cut", pp: "cut", it: "tagliare" },
+            { inf: "hit", past: "hit", pp: "hit", it: "colpire" },
+            { inf: "hurt", past: "hurt", pp: "hurt", it: "fare male / ferire" },
+            { inf: "let", past: "let", pp: "let", it: "lasciare / permettere" },
+            { inf: "put", past: "put", pp: "put", it: "mettere" },
+            { inf: "read", past: "read", pp: "read", it: "leggere" },
+            { inf: "set", past: "set", pp: "set", it: "impostare / fissare" },
+            { inf: "shut", past: "shut", pp: "shut", it: "chiudere" },
+            {
+              inf: "split",
+              past: "split",
+              pp: "split",
+              it: "dividere / spaccare",
+            },
+            {
+              inf: "spread",
+              past: "spread",
+              pp: "spread",
+              it: "diffondere / spalmare",
+            },
+          ],
+        },
+        {
+          id: "abb",
+          label: "One change",
+          pattern: "buy → bought → bought",
+          desc: "Past simple and past participle are the same",
+          verbs: [
+            { inf: "bend", past: "bent", pp: "bent", it: "piegare" },
+            { inf: "bring", past: "brought", pp: "brought", it: "portare" },
+            { inf: "build", past: "built", pp: "built", it: "costruire" },
+            { inf: "buy", past: "bought", pp: "bought", it: "comprare" },
+            {
+              inf: "catch",
+              past: "caught",
+              pp: "caught",
+              it: "prendere / acchiappare",
+            },
+            { inf: "creep", past: "crept", pp: "crept", it: "strisciare" },
+            {
+              inf: "deal",
+              past: "dealt",
+              pp: "dealt",
+              it: "trattare / occuparsi di",
+            },
+            { inf: "dig", past: "dug", pp: "dug", it: "scavare" },
+            { inf: "feed", past: "fed", pp: "fed", it: "nutrire / alimentare" },
+            { inf: "feel", past: "felt", pp: "felt", it: "sentire / provare" },
+            {
+              inf: "fight",
+              past: "fought",
+              pp: "fought",
+              it: "combattere / litigare",
+            },
+            { inf: "find", past: "found", pp: "found", it: "trovare" },
+            { inf: "flee", past: "fled", pp: "fled", it: "fuggire / scappare" },
+            {
+              inf: "get",
+              past: "got",
+              pp: "gotten",
+              it: "ottenere / prendere",
+            },
+            { inf: "hang", past: "hung", pp: "hung", it: "appendere" },
+            { inf: "have", past: "had", pp: "had", it: "avere" },
+            { inf: "hear", past: "heard", pp: "heard", it: "sentire / udire" },
+            { inf: "hold", past: "held", pp: "held", it: "tenere / contenere" },
+            { inf: "keep", past: "kept", pp: "kept", it: "tenere / mantenere" },
+            { inf: "kneel", past: "knelt", pp: "knelt", it: "inginocchiarsi" },
+            {
+              inf: "lay",
+              past: "laid",
+              pp: "laid",
+              it: "posare / mettere giù",
+            },
+            { inf: "lead", past: "led", pp: "led", it: "guidare / condurre" },
+            {
+              inf: "leave",
+              past: "left",
+              pp: "left",
+              it: "lasciare / partire",
+            },
+            { inf: "lend", past: "lent", pp: "lent", it: "prestare" },
+            {
+              inf: "light",
+              past: "lit",
+              pp: "lit",
+              it: "accendere / illuminare",
+            },
+            { inf: "lose", past: "lost", pp: "lost", it: "perdere" },
+            { inf: "make", past: "made", pp: "made", it: "fare / creare" },
+            {
+              inf: "mean",
+              past: "meant",
+              pp: "meant",
+              it: "significare / voler dire",
+            },
+            { inf: "meet", past: "met", pp: "met", it: "incontrare" },
+            { inf: "pay", past: "paid", pp: "paid", it: "pagare" },
+            { inf: "say", past: "said", pp: "said", it: "dire" },
+            { inf: "seek", past: "sought", pp: "sought", it: "cercare" },
+            { inf: "sell", past: "sold", pp: "sold", it: "vendere" },
+            { inf: "send", past: "sent", pp: "sent", it: "mandare / inviare" },
+            {
+              inf: "shine",
+              past: "shone",
+              pp: "shone",
+              it: "brillare / risplendere",
+            },
+            { inf: "shoot", past: "shot", pp: "shot", it: "sparare" },
+            { inf: "sit", past: "sat", pp: "sat", it: "sedersi" },
+            { inf: "sleep", past: "slept", pp: "slept", it: "dormire" },
+            { inf: "slide", past: "slid", pp: "slid", it: "scivolare" },
+            {
+              inf: "spend",
+              past: "spent",
+              pp: "spent",
+              it: "spendere / trascorrere",
+            },
+            { inf: "spit", past: "spat", pp: "spat", it: "sputare" },
+            { inf: "stand", past: "stood", pp: "stood", it: "stare in piedi" },
+            {
+              inf: "stick",
+              past: "stuck",
+              pp: "stuck",
+              it: "attaccare / incollare",
+            },
+            { inf: "sting", past: "stung", pp: "stung", it: "pungere" },
+            {
+              inf: "strike",
+              past: "struck",
+              pp: "struck",
+              it: "colpire / scioperare",
+            },
+            { inf: "sweep", past: "swept", pp: "swept", it: "spazzare" },
+            {
+              inf: "swing",
+              past: "swung",
+              pp: "swung",
+              it: "oscillare / dondolare",
+            },
+            { inf: "teach", past: "taught", pp: "taught", it: "insegnare" },
+            { inf: "tell", past: "told", pp: "told", it: "dire / raccontare" },
+            { inf: "think", past: "thought", pp: "thought", it: "pensare" },
+            {
+              inf: "understand",
+              past: "understood",
+              pp: "understood",
+              it: "capire / comprendere",
+            },
+            { inf: "weep", past: "wept", pp: "wept", it: "piangere" },
+            { inf: "win", past: "won", pp: "won", it: "vincere" },
+          ],
+        },
+        {
+          id: "abc",
+          label: "Two changes",
+          pattern: "go → went → gone",
+          desc: "All three forms are different",
+          verbs: [
+            { inf: "be", past: "was / were", pp: "been", it: "essere" },
+            {
+              inf: "beat",
+              past: "beat",
+              pp: "beaten",
+              it: "battere / picchiare",
+            },
+            {
+              inf: "begin",
+              past: "began",
+              pp: "begun",
+              it: "cominciare / iniziare",
+            },
+            { inf: "bite", past: "bit", pp: "bitten", it: "mordere" },
+            { inf: "blow", past: "blew", pp: "blown", it: "soffiare" },
+            { inf: "break", past: "broke", pp: "broken", it: "rompere" },
+            { inf: "choose", past: "chose", pp: "chosen", it: "scegliere" },
+            { inf: "do", past: "did", pp: "done", it: "fare" },
+            {
+              inf: "draw",
+              past: "drew",
+              pp: "drawn",
+              it: "disegnare / tirare",
+            },
+            { inf: "drink", past: "drank", pp: "drunk", it: "bere" },
+            {
+              inf: "drive",
+              past: "drove",
+              pp: "driven",
+              it: "guidare / portare in auto",
+            },
+            { inf: "eat", past: "ate", pp: "eaten", it: "mangiare" },
+            { inf: "fall", past: "fell", pp: "fallen", it: "cadere" },
+            { inf: "fly", past: "flew", pp: "flown", it: "volare" },
+            {
+              inf: "forbid",
+              past: "forbade",
+              pp: "forbidden",
+              it: "proibire / vietare",
+            },
+            {
+              inf: "forget",
+              past: "forgot",
+              pp: "forgotten",
+              it: "dimenticare",
+            },
+            {
+              inf: "forgive",
+              past: "forgave",
+              pp: "forgiven",
+              it: "perdonare",
+            },
+            {
+              inf: "freeze",
+              past: "froze",
+              pp: "frozen",
+              it: "congelare / gelare",
+            },
+            { inf: "give", past: "gave", pp: "given", it: "dare" },
+            { inf: "go", past: "went", pp: "gone", it: "andare" },
+            {
+              inf: "grow",
+              past: "grew",
+              pp: "grown",
+              it: "crescere / coltivare",
+            },
+            {
+              inf: "hide",
+              past: "hid",
+              pp: "hidden",
+              it: "nascondere / nascondersi",
+            },
+            {
+              inf: "know",
+              past: "knew",
+              pp: "known",
+              it: "sapere / conoscere",
+            },
+            { inf: "lie", past: "lay", pp: "lain", it: "sdraiarsi / giacere" },
+            {
+              inf: "ride",
+              past: "rode",
+              pp: "ridden",
+              it: "andare in bici / a cavallo",
+            },
+            { inf: "ring", past: "rang", pp: "rung", it: "suonare / chiamare" },
+            { inf: "rise", past: "rose", pp: "risen", it: "alzarsi / sorgere" },
+            { inf: "see", past: "saw", pp: "seen", it: "vedere" },
+            { inf: "sew", past: "sewed", pp: "sewn", it: "cucire" },
+            {
+              inf: "shake",
+              past: "shook",
+              pp: "shaken",
+              it: "scuotere / scrollare",
+            },
+            { inf: "show", past: "showed", pp: "shown", it: "mostrare" },
+            { inf: "shrink", past: "shrank", pp: "shrunk", it: "restringersi" },
+            { inf: "sing", past: "sang", pp: "sung", it: "cantare" },
+            { inf: "sink", past: "sank", pp: "sunk", it: "affondare" },
+            { inf: "speak", past: "spoke", pp: "spoken", it: "parlare" },
+            {
+              inf: "spring",
+              past: "sprang",
+              pp: "sprung",
+              it: "saltare / scattare",
+            },
+            { inf: "steal", past: "stole", pp: "stolen", it: "rubare" },
+            { inf: "stink", past: "stank", pp: "stunk", it: "puzzare" },
+            {
+              inf: "swear",
+              past: "swore",
+              pp: "sworn",
+              it: "giurare / imprecare",
+            },
+            { inf: "swim", past: "swam", pp: "swum", it: "nuotare" },
+            {
+              inf: "take",
+              past: "took",
+              pp: "taken",
+              it: "prendere / portare",
+            },
+            { inf: "tear", past: "tore", pp: "torn", it: "strappare" },
+            {
+              inf: "throw",
+              past: "threw",
+              pp: "thrown",
+              it: "lanciare / gettare",
+            },
+            { inf: "wake", past: "woke", pp: "woken", it: "svegliarsi" },
+            {
+              inf: "wear",
+              past: "wore",
+              pp: "worn",
+              it: "indossare / portare",
+            },
+            { inf: "write", past: "wrote", pp: "written", it: "scrivere" },
+          ],
+        },
+        {
+          id: "aba",
+          label: "Full circle",
+          pattern: "come → came → come",
+          desc: "The past participle returns to the infinitive form",
+          verbs: [
+            { inf: "become", past: "became", pp: "become", it: "diventare" },
+            { inf: "come", past: "came", pp: "come", it: "venire" },
+            { inf: "run", past: "ran", pp: "run", it: "correre" },
+          ],
+        },
+      ];
+
+      // ─── Verb Practice component ──────────────────────────────────────
+      function VerbPractice() {
+        const rawData = VERB_GROUPS.flatMap((g) =>
+          g.verbs.map((v) => ({ ...v, groupId: g.id, groupLabel: g.label })),
+        );
+        const origLen = rawData.length;
+        const LS_PROG = "eng_verbs_prog";
+        const LS_META = "eng_verbs_meta";
+
+        const GROUP_COLORS = {
+          aaa: "bg-green-100 text-green-700",
+          abb: "bg-blue-100 text-blue-700",
+          abc: "bg-purple-100 text-purple-700",
+          aba: "bg-amber-100 text-amber-700",
+        };
+
+        const g = useRef({
+          mainDeck: [],
+          reviewDeck: [],
+          idx: 0,
+          phase: "main",
+          streak: 0,
+          sessionBest: 0,
+          counts: { ok: 0, no: 0 },
+          progress: {},
+          meta: { bestStreak: 0, totalSessions: 0 },
+          studyMode: "all",
+          currentCard: null,
+          step: 1,
+          step1Options: [],
+          step2Options: [],
+          step1Selected: null,
+          step1Correct: null,
+          step2Selected: null,
+          step2Correct: null,
+          bothAnswered: false,
+          phaseBadge: false,
+          summaryData: null,
+        });
+
+        const [screen, setScreen] = useState("loading");
+        const [tick, setTick] = useState(0);
+        const repaint = () => setTick((t) => t + 1);
+
+        const save = () => {
+          try {
+            localStorage.setItem(LS_PROG, JSON.stringify(g.current.progress));
+            localStorage.setItem(LS_META, JSON.stringify(g.current.meta));
+          } catch (e) {}
+        };
+
+        useEffect(() => {
+          try {
+            const p = localStorage.getItem(LS_PROG);
+            const m = localStorage.getItem(LS_META);
+            if (p) g.current.progress = JSON.parse(p);
+            if (m) g.current.meta = JSON.parse(m);
+          } catch (e) {}
+          setScreen("dashboard");
+        }, []);
+
+        const shuffle = (arr) => {
+          const a = [...arr];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+
+        const getDashStats = () => {
+          let known = 0,
+            review = 0,
+            unseen = 0;
+          rawData.forEach((v) => {
+            const p = g.current.progress[v.inf];
+            if (!p) unseen++;
+            else if (p.status === "known") known++;
+            else review++;
+          });
+          return { known, review, unseen };
+        };
+
+        const genOptions = (correct, field) => {
+          const others = rawData
+            .filter((v) => v.inf !== g.current.currentCard.inf)
+            .map((v) => v[field])
+            .filter(
+              (val, idx, arr) => arr.indexOf(val) === idx && val !== correct,
+            );
+          return shuffle([correct, ...shuffle(others).slice(0, 3)]);
+        };
+
+        const loadCard = () => {
+          const arr =
+            g.current.phase === "main"
+              ? g.current.mainDeck
+              : g.current.reviewDeck;
+          if (g.current.idx >= arr.length) {
+            if (g.current.phase === "main" && g.current.reviewDeck.length > 0) {
+              g.current.phase = "review";
+              g.current.idx = 0;
+              g.current.phaseBadge = true;
+              loadCard();
+              return;
+            } else {
+              endSession();
+              return;
+            }
+          }
+          const card = arr[g.current.idx];
+          g.current.currentCard = card;
+          g.current.step = 1;
+          g.current.step1Selected = null;
+          g.current.step1Correct = null;
+          g.current.step2Selected = null;
+          g.current.step2Correct = null;
+          g.current.bothAnswered = false;
+          g.current.step1Options = genOptions(card.past, "past");
+          g.current.step2Options = [];
+          repaint();
+        };
+
+        const answerStep1 = (opt) => {
+          if (g.current.step1Selected) return;
+          const correct = opt === g.current.currentCard.past;
+          g.current.step1Selected = opt;
+          g.current.step1Correct = correct;
+          g.current.step = 2;
+          g.current.step2Options = genOptions(g.current.currentCard.pp, "pp");
+          repaint();
+        };
+
+        const answerStep2 = (opt) => {
+          if (g.current.step2Selected) return;
+          const correct = opt === g.current.currentCard.pp;
+          g.current.step2Selected = opt;
+          g.current.step2Correct = correct;
+          g.current.bothAnswered = true;
+          const bothCorrect = g.current.step1Correct && correct;
+          const inf = g.current.currentCard.inf;
+          const prog = g.current.progress;
+          if (!prog[inf])
+            prog[inf] = { status: "unknown", timesCorrect: 0, timesSeen: 0 };
+          prog[inf].timesSeen++;
+          if (bothCorrect) {
+            prog[inf].status = "known";
+            prog[inf].timesCorrect++;
+            g.current.streak++;
+            g.current.sessionBest = Math.max(
+              g.current.sessionBest,
+              g.current.streak,
+            );
+            if (g.current.streak > g.current.meta.bestStreak)
+              g.current.meta.bestStreak = g.current.streak;
+          } else {
+            prog[inf].status = "unknown";
+            g.current.streak = 0;
+            if (g.current.phase === "main")
+              g.current.reviewDeck.push(g.current.currentCard);
+          }
+          g.current.counts[bothCorrect ? "ok" : "no"]++;
+          save();
+          repaint();
+        };
+
+        const startGame = (sm) => {
+          g.current.studyMode = sm;
+          const pool =
+            sm === "weak"
+              ? rawData.filter((v) => {
+                  const p = g.current.progress[v.inf];
+                  return !p || p.status !== "known";
+                })
+              : rawData;
+          g.current.mainDeck = shuffle(pool.length > 0 ? pool : rawData);
+          g.current.reviewDeck = [];
+          g.current.idx = 0;
+          g.current.phase = "main";
+          g.current.streak = 0;
+          g.current.sessionBest = 0;
+          g.current.counts = { ok: 0, no: 0 };
+          g.current.phaseBadge = false;
+          g.current.meta.totalSessions++;
+          save();
+          setScreen("game");
+          setTimeout(loadCard, 0);
+        };
+
+        const endSession = () => {
+          const c = g.current.counts;
+          const pct = Math.round((c.ok / Math.max(c.ok + c.no, 1)) * 100);
+          g.current.summaryData = {
+            ok: c.ok,
+            no: c.no,
+            pct,
+            sessionBest: g.current.sessionBest,
+          };
+          save();
+          setScreen("summary");
+        };
+
+        const resetProgress = () => {
+          if (!confirm("Reset all verb progress? This cannot be undone."))
+            return;
+          g.current.progress = {};
+          g.current.meta = { bestStreak: 0, totalSessions: 0 };
+          save();
+          setScreen("dashboard");
+          repaint();
+        };
+
+        const progressPct = () =>
+          Math.min(
+            Math.round((g.current.idx / Math.max(origLen, 1)) * 100),
+            99,
+          );
+        const cardNum = () =>
+          `${g.current.idx + 1} / ${Math.max(origLen, g.current.mainDeck.length + g.current.reviewDeck.length)}`;
+
+        const optCls = (opt, selected, isCorrect) => {
+          const base =
+            "border-2 rounded-xl py-3 px-2 text-sm font-semibold text-center bg-white transition-colors disabled:cursor-default";
+          if (!selected)
+            return base + " border-gray-200 text-gray-700 hover:bg-gray-50";
+          if (opt === selected)
+            return (
+              base +
+              (isCorrect
+                ? " border-green-500 bg-green-50 text-green-700"
+                : " border-red-400 bg-red-50 text-red-600")
+            );
+          return base + " border-gray-100 text-gray-300";
+        };
+
+        // ── LOADING ──
+        if (screen === "loading")
+          return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-100">
+              <p className="text-gray-400">Loading your progress...</p>
+            </div>
+          );
+
+        // ── DASHBOARD ──
+        if (screen === "dashboard") {
+          const { known, review, unseen } = getDashStats();
+          const total = rawData.length;
+          const knownPct = Math.round((known / total) * 100);
+          const reviewPct = Math.round((review / total) * 100);
+          const weakCount = rawData.filter((v) => {
+            const p = g.current.progress[v.inf];
+            return !p || p.status !== "known";
+          }).length;
+          return (
+            <div className="min-h-screen bg-gray-100 p-6">
+              <div className="max-w-md mx-auto">
+                <div className="flex items-center mb-6 pt-2">
+                  <button
+                    onClick={() => (window.location.hash = "verbs")}
+                    className="text-blue-600 mr-4 text-sm"
+                  >
+                    ← Back
+                  </button>
+                  <h2 className="text-2xl font-bold">
+                    Practice: Irregular Verbs
+                  </h2>
+                </div>
+                <div className="seg-bar bg-gray-200 mb-2">
+                  <div
+                    style={{ width: knownPct + "%" }}
+                    className="bg-green-500 transition-all duration-500"
+                  ></div>
+                  <div
+                    style={{ width: reviewPct + "%" }}
+                    className="bg-yellow-400 transition-all duration-500"
+                  ></div>
+                </div>
+                <div className="flex justify-between text-xs text-gray-400 mb-5">
+                  <span className="text-green-600 font-medium">
+                    {knownPct}% mastered
+                  </span>
+                  <span>{total} verbs total</span>
+                </div>
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                  <div className="bg-white rounded-xl p-4 text-center shadow-sm">
+                    <p className="text-xs text-gray-400 mb-1">Mastered</p>
+                    <p className="text-2xl font-bold text-green-600">{known}</p>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 text-center shadow-sm">
+                    <p className="text-xs text-gray-400 mb-1">To review</p>
+                    <p className="text-2xl font-bold text-yellow-500">
+                      {review}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 text-center shadow-sm">
+                    <p className="text-xs text-gray-400 mb-1">New</p>
+                    <p className="text-2xl font-bold text-gray-500">{unseen}</p>
+                  </div>
+                </div>
+                <div className="flex justify-center gap-8 text-sm text-gray-500 mb-6">
+                  <span>
+                    Best streak:{" "}
+                    <strong className="text-yellow-600">
+                      {g.current.meta.bestStreak}
+                    </strong>
+                  </span>
+                  <span>
+                    Sessions:{" "}
+                    <strong className="text-gray-700">
+                      {g.current.meta.totalSessions}
+                    </strong>
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  <button
+                    onClick={() => startGame("all")}
+                    className="bg-blue-600 text-white rounded-xl py-4 font-semibold hover:bg-blue-700 transition-colors"
+                  >
+                    Study all ({total})
+                  </button>
+                  <button
+                    onClick={() => startGame("weak")}
+                    disabled={weakCount === 0}
+                    className="bg-white border-2 border-gray-200 rounded-xl py-4 font-semibold text-gray-700 hover:border-blue-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {weakCount > 0
+                      ? `Weak spots (${weakCount})`
+                      : "All mastered!"}
+                  </button>
+                </div>
+                <button
+                  onClick={resetProgress}
+                  className="w-full text-xs text-gray-300 py-2 hover:text-red-400 transition-colors"
+                >
+                  Reset all progress
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        // ── GAME ──
+        if (screen === "game") {
+          const {
+            currentCard,
+            step,
+            step1Options,
+            step2Options,
+            step1Selected,
+            step1Correct,
+            step2Selected,
+            step2Correct,
+            bothAnswered,
+            counts,
+            streak,
+            phaseBadge,
+          } = g.current;
+          const bothCorrect = step1Correct && step2Correct;
+          return (
+            <div className="min-h-screen bg-gray-100 p-6">
+              <div className="max-w-md mx-auto">
+                <div className="h-1.5 bg-gray-200 rounded-full mb-4">
+                  <div
+                    style={{ width: progressPct() + "%" }}
+                    className="h-full bg-green-500 rounded-full transition-all"
+                  ></div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="bg-white rounded-lg p-2.5 text-center shadow-sm">
+                    <p className="text-xs text-gray-400">Perfect</p>
+                    <p className="text-xl font-bold text-green-600">
+                      {counts.ok}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 text-center shadow-sm">
+                    <p className="text-xs text-gray-400">Missed</p>
+                    <p className="text-xl font-bold text-red-500">
+                      {counts.no}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs text-gray-400">{cardNum()}</span>
+                  {streak > 0 && (
+                    <span className="text-sm font-semibold text-yellow-600">
+                      Streak: {streak}
+                    </span>
+                  )}
+                </div>
+                {phaseBadge && (
+                  <p className="text-center text-xs text-yellow-600 font-semibold mb-2">
+                    Review round
+                  </p>
+                )}
+
+                {currentCard && (
+                  <>
+                    <div className="bg-white rounded-2xl shadow-sm p-5 mb-4">
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-xs font-semibold ${GROUP_COLORS[currentCard.groupId]}`}
+                      >
+                        {currentCard.groupLabel}
+                      </span>
+                      <p className="text-sm text-gray-400 italic mt-2 mb-1">
+                        {currentCard.it}
+                      </p>
+                      <p className="text-3xl font-bold text-gray-800">
+                        to {currentCard.inf}
+                      </p>
+                    </div>
+
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
+                      Past simple
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 mb-4">
+                      {step1Options.map((opt) => (
+                        <button
+                          key={opt}
+                          onClick={() => answerStep1(opt)}
+                          disabled={!!step1Selected}
+                          className={optCls(opt, step1Selected, step1Correct)}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+
+                    {step >= 2 && (
+                      <>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
+                          Past participle
+                        </p>
+                        <div className="grid grid-cols-2 gap-2 mb-4">
+                          {step2Options.map((opt) => (
+                            <button
+                              key={opt}
+                              onClick={() => answerStep2(opt)}
+                              disabled={!!step2Selected}
+                              className={optCls(
+                                opt,
+                                step2Selected,
+                                step2Correct,
+                              )}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    {bothAnswered && (
+                      <>
+                        <div
+                          className={`rounded-xl p-3 mb-3 text-center text-sm font-semibold ${bothCorrect ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}
+                        >
+                          {currentCard.inf} → {currentCard.past} →{" "}
+                          {currentCard.pp}
+                          {bothCorrect ? "  ✓" : ""}
+                        </div>
+                        <button
+                          onClick={() => {
+                            g.current.idx++;
+                            setTimeout(loadCard, 100);
+                          }}
+                          className="w-full bg-blue-600 text-white rounded-xl py-3 font-semibold hover:bg-blue-700 transition-colors"
+                        >
+                          Next →
+                        </button>
+                      </>
+                    )}
+                  </>
+                )}
+
+                <button
+                  onClick={() => {
+                    setScreen("dashboard");
+                    repaint();
+                  }}
+                  className="w-full text-xs text-gray-300 py-3 mt-2 hover:text-gray-500 transition-colors"
+                >
+                  ← Back to dashboard
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        // ── SUMMARY ──
+        if (screen === "summary") {
+          const s = g.current.summaryData;
+          return (
+            <div className="min-h-screen bg-gray-100 p-6 flex items-center">
+              <div className="max-w-md mx-auto w-full">
+                <div className="bg-white rounded-2xl shadow-sm p-8">
+                  <h2 className="text-2xl font-bold text-center mb-1">
+                    Session complete!
+                  </h2>
+                  <p className="text-center text-gray-500 mb-1">
+                    {s.pct}% perfect
+                  </p>
+                  {s.sessionBest > 0 && (
+                    <p className="text-center text-yellow-600 text-sm font-semibold mb-5">
+                      Best streak: {s.sessionBest} in a row
+                    </p>
+                  )}
+                  <div className="grid grid-cols-2 gap-3 mb-6">
+                    <div className="bg-gray-50 rounded-xl p-3 text-center">
+                      <p className="text-xs text-gray-400 mb-1">Perfect</p>
+                      <p className="text-2xl font-bold text-green-600">
+                        {s.ok}
+                      </p>
+                    </div>
+                    <div className="bg-gray-50 rounded-xl p-3 text-center">
+                      <p className="text-xs text-gray-400 mb-1">Missed</p>
+                      <p className="text-2xl font-bold text-red-500">{s.no}</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => {
+                        setScreen("dashboard");
+                        repaint();
+                      }}
+                      className="border-2 border-gray-200 rounded-xl py-3 font-semibold text-gray-700 hover:border-blue-400 transition-colors"
+                    >
+                      Dashboard
+                    </button>
+                    <button
+                      onClick={() => startGame(g.current.studyMode)}
+                      className="bg-blue-600 text-white rounded-xl py-3 font-semibold hover:bg-blue-700 transition-colors"
+                    >
+                      Play again
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        return null;
+      }
+
+      // ─── Verbs page ───────────────────────────────────────────────────
+      function VerbsPage() {
+        const [activeGroup, setActiveGroup] = useState("all");
+        const [search, setSearch] = useState("");
+
+        const speak = (text) => {
+          const clean = text.replace(/\s*\/\s*/g, ", ");
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = "en-GB";
+          window.speechSynthesis.speak(u);
+        };
+
+        const allVerbs = VERB_GROUPS.flatMap((g) =>
+          g.verbs.map((v) => ({ ...v, groupId: g.id })),
+        );
+        const activeGroupData = VERB_GROUPS.find((g) => g.id === activeGroup);
+        const sourceVerbs =
+          activeGroup === "all"
+            ? allVerbs
+            : VERB_GROUPS.find((g) => g.id === activeGroup).verbs.map((v) => ({
+                ...v,
+                groupId: activeGroup,
+              }));
+
+        const filtered = search.trim()
+          ? sourceVerbs.filter((v) =>
+              [v.inf, v.past, v.pp].some((f) =>
+                f.toLowerCase().includes(search.toLowerCase()),
+              ),
+            )
+          : sourceVerbs;
+
+        const cellCls = (v, form) => {
+          const gid = v.groupId;
+          if (gid === "aaa") return "text-green-700 font-medium";
+          if (gid === "abb")
+            return form === "inf"
+              ? "text-gray-700"
+              : "text-blue-600 font-medium";
+          if (gid === "abc") {
+            if (form === "inf") return "text-gray-700";
+            if (form === "past") return "text-blue-600 font-medium";
+            return "text-purple-600 font-medium";
+          }
+          if (gid === "aba")
+            return form === "past"
+              ? "text-blue-600 font-medium"
+              : "text-amber-600 font-medium";
+          return "text-gray-700";
+        };
+
+        const tabActiveCls = {
+          aaa: "bg-green-600 text-white",
+          abb: "bg-blue-600 text-white",
+          abc: "bg-purple-600 text-white",
+          aba: "bg-amber-500 text-white",
+          all: "bg-gray-800 text-white",
+        };
+        const badgeCls = {
+          aaa: "bg-green-50 text-green-700 border-green-200",
+          abb: "bg-blue-50 text-blue-700 border-blue-200",
+          abc: "bg-purple-50 text-purple-700 border-purple-200",
+          aba: "bg-amber-50 text-amber-700 border-amber-200",
+        };
+
+        const tabCls = (gid) => {
+          const base =
+            "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors";
+          return activeGroup === gid
+            ? `${base} ${tabActiveCls[gid]}`
+            : `${base} bg-white text-gray-600 hover:bg-gray-100 shadow-sm`;
+        };
+
+        return (
+          <div className="min-h-screen bg-gray-100">
+            {/* Sticky toolbar */}
+            <div className="sticky top-0 bg-gray-100 pt-6 pb-3 px-6 z-10">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-2xl font-bold pl-10">Irregular Verbs</h2>
+                <button
+                  onClick={() => (window.location.hash = "verbs-practice")}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-semibold hover:bg-blue-700 transition-colors"
+                >
+                  Practice →
+                </button>
+              </div>
+              <input
+                type="text"
+                placeholder="Search any form..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full mb-3 px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-blue-400 shadow-sm"
+              />
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  onClick={() => setActiveGroup("all")}
+                  className={tabCls("all")}
+                >
+                  All ({allVerbs.length})
+                </button>
+                {VERB_GROUPS.map((g) => (
+                  <button
+                    key={g.id}
+                    onClick={() => setActiveGroup(g.id)}
+                    className={tabCls(g.id)}
+                  >
+                    {g.label} ({g.verbs.length})
+                  </button>
+                ))}
+              </div>
+              {activeGroupData && (
+                <div
+                  className={`mt-2 px-3 py-1.5 rounded-lg border text-sm inline-flex items-center gap-2 ${badgeCls[activeGroup]}`}
+                >
+                  <strong>{activeGroupData.pattern}</strong>
+                  <span className="text-xs opacity-75">
+                    — {activeGroupData.desc}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Table */}
+            <div className="px-6 pb-8">
+              <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-gray-50 border-b border-gray-100">
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                        Infinitive
+                      </th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                        Past simple
+                      </th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                        Past participle
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((v, i) => (
+                      <tr
+                        key={v.inf + v.groupId}
+                        className={i % 2 !== 0 ? "bg-gray-50" : ""}
+                      >
+                        <td className="px-5 py-3 border-b border-gray-50">
+                          <span className={cellCls(v, "inf")}>{v.inf}</span>
+                          <button
+                            onClick={() => speak(v.inf)}
+                            className="ml-2 text-gray-300 hover:text-blue-500 transition-colors"
+                          >
+                            🔊
+                          </button>
+                          <div className="text-xs text-gray-400 italic mt-0.5">
+                            {v.it}
+                          </div>
+                        </td>
+                        {["past", "pp"].map((form) => (
+                          <td
+                            key={form}
+                            className="px-5 py-3 border-b border-gray-50"
+                          >
+                            <span className={cellCls(v, form)}>{v[form]}</span>
+                            <button
+                              onClick={() => speak(v[form])}
+                              className="ml-2 text-gray-300 hover:text-blue-500 transition-colors"
+                            >
+                              🔊
+                            </button>
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filtered.length === 0 && (
+                  <div className="px-6 py-12 text-center text-gray-400">
+                    No verbs found for "{search}"
+                  </div>
+                )}
+              </div>
+              <p className="text-center text-xs text-gray-400 mt-3">
+                {filtered.length} verb{filtered.length !== 1 ? "s" : ""} shown
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      // ─── App router ───────────────────────────────────────────────────
+      function App() {
+        const route = useHashRoute();
+        const showHeader = route !== "home";
+        let Page;
+        switch (route) {
+          case "categories":
+            Page = Categories;
+            break;
+          case "phrasal-verbs":
+            Page = PhrasalMenu;
+            break;
+          case "come":
+            Page = () => <PhrasalList verb="COME" data={comePhrasalVerbs} />;
+            break;
+          case "look":
+            Page = () => <PhrasalList verb="LOOK" data={lookPhrasalVerbs} />;
+            break;
+          case "put":
+            Page = () => <PhrasalList verb="PUT" data={putPhrasalVerbs} />;
+            break;
+          case "come-practice":
+            Page = () => (
+              <PhrasalPractice
+                data={comePhrasalVerbs}
+                title="COME"
+                storageKey="come"
+                backHash="come"
+              />
+            );
+            break;
+          case "look-practice":
+            Page = () => (
+              <PhrasalPractice
+                data={lookPhrasalVerbs}
+                title="LOOK"
+                storageKey="look"
+                backHash="look"
+              />
+            );
+            break;
+          case "put-practice":
+            Page = () => (
+              <PhrasalPractice
+                data={putPhrasalVerbs}
+                title="PUT"
+                storageKey="put"
+                backHash="put"
+              />
+            );
+            break;
+          case "articles":
+            Page = ArticlesPage;
+            break;
+          case "modal-verbs":
+            Page = () => <Stub title="Modal Verbs" />;
+            break;
+          case "verbs":
+            Page = VerbsPage;
+            break;
+          case "verbs-practice":
+            Page = VerbPractice;
+            break;
+          case "prepositions":
+            Page = () => <Stub title="Prepositions" />;
+            break;
+          case "dictionary":
+            Page = DictionaryPage;
+            break;
+          default:
+            Page = Home;
+        }
+        return (
+          <>
+            {showHeader && <Header />}
+            <Page />
+          </>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
